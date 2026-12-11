@@ -52,7 +52,7 @@ hasil/                           tabel_evaluasi.csv, tabel_cv.csv, log_pembersih
 - **Sumber:** Dinas Lingkungan Hidup Provinsi Sulawesi Tenggara (2024), *DIKPLHD Provinsi Sulawesi Tenggara Tahun 2024*, bagian 2.2.3.2.1 "Laporan Hasil Uji Air Sungai di Sulawesi Tenggara Tahun 2023" (halaman PDF 145-231).
 - **Isi:** 34 baris Kabupaten Konawe Utara (Sungai Lalindu, Lasolo, Oheo Hulu, Andowia Hilir), diambil Juli sampai November 2023. Parameter: suhu, pH, TDS, TSS, DO, BOD, COD. TSS berkisar 10 sampai 32 mg/L.
 - **Keterbatasan:** tidak memuat kekeruhan; koordinat tidak disertakan karena format pada dokumen asli rusak; COD baris 237 dan 238 dikosongkan karena formatnya ambigu.
-- - **Peran:** disimpan sebagai konteks dan bahan pembahasan. Data ini tidak dipakai untuk melatih model, tidak dipakai menghitung akurasi, dan belum dijalankan melalui sistem, karena tidak memuat kekeruhan dan seluruh nilai TSS-nya rendah (10 sampai 32 mg/L).
+- **Peran:** disimpan sebagai konteks dan bahan pembahasan. Data ini tidak dipakai untuk melatih model, tidak dipakai menghitung akurasi, dan belum dijalankan melalui sistem, karena tidak memuat kekeruhan dan seluruh nilai TSS-nya rendah (10 sampai 32 mg/L).
 ## Pembersihan data
 
 Setiap langkah tercatat di `hasil/log_pembersihan.csv`.
