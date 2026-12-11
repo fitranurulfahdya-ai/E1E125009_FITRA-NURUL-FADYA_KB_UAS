@@ -1,3 +1,0 @@
-model,akurasi,presisi_macro,recall_macro,f1_macro
-AdaBoost,0.776,0.754,0.757,0.754
-ANN (MLP),0.796,0.783,0.767,0.774
