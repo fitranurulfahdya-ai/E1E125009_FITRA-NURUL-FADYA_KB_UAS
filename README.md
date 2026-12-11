@@ -29,8 +29,7 @@ PERNYATAAN_AI.md                 pernyataan penggunaan AI
 UAS_KB_Kekeruhan_Sungai.ipynb    notebook utama (Google Colab)
 data_bersih.csv                  data hasil pembersihan (data latih dan uji)
 data_lokal_konawe_utara.xlsx     34 pengukuran sungai Konawe Utara 2023 (DLH Sultra)
-hasil/                           tabel_evaluasi.csv, tabel_cv.csv, log_pembersihan.csv,
-                                 confusion_matrix.png, fitur_adaboost.png
+
 ```
 
 ## Data
