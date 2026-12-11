@@ -27,20 +27,32 @@ Latar masalah: aktivitas tambang nikel di Konawe Utara berpotensi meningkatkan p
 README.md                        dokumen ini
 PERNYATAAN_AI.md                 pernyataan penggunaan AI
 UAS_KB_Kekeruhan_Sungai.ipynb    notebook utama (Google Colab)
-data_bersih.csv                  data hasil pembersihan
+data_bersih.csv                  data hasil pembersihan (data latih dan uji)
+data_lokal_konawe_utara.xlsx     34 pengukuran sungai Konawe Utara 2023 (DLH Sultra)
 hasil/                           tabel_evaluasi.csv, tabel_cv.csv, log_pembersihan.csv,
                                  confusion_matrix.png, fitur_adaboost.png
 ```
 
 ## Data
 
-- Sumber: SEED NSW, *Water Quality Data* (SWAMP), berkas `nsw-2007-2025-wq-swamp-data-qaqc-basic-1.xlsx`, lembar `2007_2025`.
-- Tautan sumber dan lisensi: <!-- isi tautan halaman dataset dan lisensinya -->
-- Ukuran mentah: 236.294 baris, 141 stasiun, periode 2007 sampai 2025.
-- Berkas mentah tidak diunggah ke repositori. Unduh dari tautan sumber, lalu unggah ke Colab saat diminta.
+### 1. Data utama (pelatihan dan pengujian)
+
+- **Sumber:** *RAW Water Quality Data*, program State Water Quality Assessment and Monitoring Project (SWAMP), NSW Department of Climate Change, Energy, the Environment and Water. Pengukuran dilakukan oleh WaterNSW.
+- **Portal:** SEED NSW, https://datasets.seed.nsw.gov.au (halaman "RAW Water Quality Data"). Diunduh 29 November 2026.
+- **Lisensi:** Creative Commons Attribution 3.0 Australia (sesuai katalog data.gov.au). Dokumen kualitas data dari penyedia berstatus draf.
+- **Berkas:** `nsw-2007-2025-wq-swamp-data-qaqc-basic-1.xlsx`, lembar `2007_2025`.
+- **Ukuran mentah:** 236.294 baris, 141 stasiun, periode 2007 sampai 2025.
+- Berkas mentah tidak diunggah ke repositori. Unduh dari portal di atas, atau dari folder Drive proyek:https://docs.google.com/spreadsheets/d/1WHtaioKSCgoz2jrjEsm_AXWASexkZRCL/edit?usp=sharing&ouid=113528823621837204669&rtpof=true&sd=true
 - Data bersifat publik dan tidak memuat data pribadi.
 
-**Catatan penting:** data berasal dari sungai di New South Wales, Australia, bukan dari Sulawesi Tenggara. Data dipakai sebagai data pengganti (proxy) untuk melatih dan menguji metode. Hubungan ke Konawe Utara dibuat melalui baku mutu dan literatur lokal (lihat draft paper).
+**Catatan penting:** data berasal dari sungai di New South Wales, Australia, bukan dari Sulawesi Tenggara. Data dipakai sebagai data pengganti (proxy) untuk melatih dan menguji metode, karena data kekeruhan sungai Konawe Utara yang terbuka belum tersedia.
+
+### 2. Data lokal Konawe Utara (bukan data latih)
+
+- **Sumber:** Dinas Lingkungan Hidup Provinsi Sulawesi Tenggara (2024), *DIKPLHD Provinsi Sulawesi Tenggara Tahun 2024*, bagian 2.2.3.2.1 "Laporan Hasil Uji Air Sungai di Sulawesi Tenggara Tahun 2023" (halaman PDF 145-231).
+- **Isi:** 34 baris Kabupaten Konawe Utara (Sungai Lalindu, Lasolo, Oheo Hulu, Andowia Hilir), diambil Juli sampai November 2023. Parameter: suhu, pH, TDS, TSS, DO, BOD, COD. TSS berkisar 10 sampai 32 mg/L.
+- **Keterbatasan:** tidak memuat kekeruhan; koordinat tidak disertakan karena format pada dokumen asli rusak; COD baris 237 dan 238 dikosongkan karena formatnya ambigu.
+- **Peran:** disiapkan untuk uji kewajaran dan contoh demo. Data ini **tidak** dipakai untuk melatih model dan **tidak** dipakai menghitung akurasi, karena tidak ada label kekeruhan dan seluruh nilai TSS rendah.
 
 ## Pembersihan data
 
@@ -57,12 +69,12 @@ Setiap langkah tercatat di `hasil/log_pembersihan.csv`.
 Penanganan lain:
 - Nilai tersensor seperti `<5` diganti setengah batas deteksi.
 - Kolom `Unnamed` yang kosong total dibuang.
-- Nilai mustahil secara fisik pada suhu (di luar 0 sampai 40 °C) dan DO (di atas 20 mg/L) dikosongkan lalu diisi median per stasiun. <!-- hapus baris ini jika perbaikan belum dimasukkan -->
+- Nilai DO, EC, dan suhu yang kosong diisi median (rincian ada di sel pembersihan notebook), sehingga sebagian nilai pada fitur tersebut adalah hasil imputasi.
 - Satuan DO yang dipakai: mg/L.
 
 ## Pelabelan dan fitur
 
-- Label dibuat dari `turbidity` (NTU): **Rendah** ≤ 25, **Sedang** 25 sampai 100, **Tinggi** > 100. Ambang ini adalah asumsi desain, bukan baku mutu resmi.
+- Label dibuat dari `turbidity` (NTU): **Rendah** ≤ 25, **Sedang** 25 sampai 100, **Tinggi** > 100. Ambang ini adalah asumsi desain, bukan baku mutu resmi (baku mutu sungai PP 22/2021 tidak memuat batas kekeruhan).
 - Fitur model: `tss`, `ph`, `temp`, `ec` (konduktivitas), `do`. `turbidity` **tidak** dipakai sebagai fitur untuk mencegah kebocoran data (data leakage).
 - Pembagian data dan validasi silang dilakukan **per stasiun** (`StratifiedGroupKFold`), sehingga stasiun di data uji tidak muncul di data latih.
 
@@ -92,7 +104,7 @@ Kedua model berkinerja setara. Kelas Sedang paling sulit diprediksi. Confusion m
 - Fakta berasal dari pengukuran (TSS, pH, DO) dan probabilitas keluaran ANN. Probabilitas ANN dipakai karena probabilitas AdaBoost hampir datar.
 - Kepercayaan digabung dengan rumus CF paralel: `CF = CF1 + CF2 × (1 − CF1)`.
 - Status akhir diambil dengan prioritas Bahaya, lalu Waspada, lalu Aman.
-- Nilai CF pada aturan adalah asumsi pakar dan belum divalidasi dengan pakar lapangan.
+- Nilai CF pada aturan adalah asumsi dan belum divalidasi dengan pakar lapangan.
 
 ## Cara menjalankan
 
@@ -101,12 +113,14 @@ Kedua model berkinerja setara. Kelas Sedang paling sulit diprediksi. Confusion m
 3. Saat diminta, unggah berkas `nsw-2007-2025-wq-swamp-data-qaqc-basic-1.xlsx`.
 4. Sel terakhir menghasilkan berkas hasil, dan sel Gradio menampilkan aplikasi.
 
-Demo aplikasi: <!-- isi tautan Hugging Face Spaces atau keterangan "dijalankan langsung di Colab" -->
+**Demo aplikasi:** dijalankan langsung di Colab (sel Gradio). Tautan publik Gradio hanya hidup sementara selama sesi Colab aktif, sehingga demo dijalankan ulang saat presentasi.
 
 ## Keterbatasan
 
-- Data dari Australia, bukan dari lokasi studi di Konawe Utara.
+- Data utama dari Australia, bukan dari lokasi studi di Konawe Utara. Kinerja model di Konawe Utara belum divalidasi dengan pengukuran kekeruhan lapangan.
+- Data lokal Konawe Utara hanya 34 baris, tanpa kekeruhan, dan seluruh TSS rendah, sehingga tidak dapat dipakai menghitung akurasi.
 - Ambang kekeruhan 25 dan 100 NTU serta nilai CF aturan adalah asumsi.
+- Sebagian nilai DO, EC, dan suhu pada data bersih hasil imputasi median.
 - Data tidak memuat curah hujan, padahal hujan memengaruhi TSS di sekitar tambang.
 - Sebagian kasus Tinggi masih diberi status Waspada atau Aman. Kesalahan ini perlu dimitigasi, misalnya dengan ambang yang konservatif dan verifikasi lapangan.
 
