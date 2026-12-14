@@ -125,7 +125,7 @@ Confusion matrix ada di `hasil/confusion_matrix.png`. Kedua model berkinerja set
 3. Saat diminta, unggah berkas `nsw-2007-2025-wq-swamp-data-qaqc-basic-1.xlsx`.
 4. Sel Gradio menampilkan aplikasi, dan sel terakhir mengunduh `paket_github.zip` berisi semua hasil.
 
-Demo aplikasi: https://15578049330e1b9623.gradio.live
+Demo aplikasi: https://sungai-keruh-konawe-utara.streamlit.app/
 
 ## Keterbatasan
 
